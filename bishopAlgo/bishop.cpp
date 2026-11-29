@@ -12,13 +12,56 @@
 #include "bishop.hpp"
 #include "types/types.hpp"
 
-inline app::types::u32 bishop::detail::twoDimensionsToOneIndex(const std::pair<app::types::u32, app::types::u32> loc, const app::types::u32 width) noexcept {
-    return loc.second * width + loc.first;
+constexpr app::types::u32 bishop::detail::twoDimensionsToOneIndex(
+    const std::pair<app::types::u32, app::types::u32> loc,
+    const app::types::u32 width) noexcept {
+  return loc.second * width + loc.first;
+}
+
+constexpr void bishop::detail::updateBishopLoc(
+    const bishop::board::Moves move,
+    std::pair<app::types::u32, app::types::u32> &loc,
+    const std::pair<app::types::u32, app::types::u32>
+        boardDimensions) noexcept {
+  constexpr auto canDecrease = [](app::types::u32 a) {return a > 0;};
+  constexpr auto canIncrease = [](app::types::u32 a, app::types::u32 highestVal){return a < highestVal - 1;};
+  constexpr auto isUpValid = canDecrease;
+  constexpr auto isLeftValid = canDecrease;
+  constexpr auto isRightValid = canIncrease;
+  constexpr auto isDownValid = canIncrease;
+
+  switch (move) { 
+    case bishop::board::Moves::UpRight:
+      if (isUpValid(loc.second)) --loc.second;
+      if (isRightValid(loc.first, boardDimensions.first)) ++loc.first;
+      break;
+    case bishop::board::Moves::UpLeft:
+      if (isUpValid(loc.second)) --loc.second;
+      if (isLeftValid(loc.first)) --loc.first;
+      break;
+    case bishop::board::Moves::DownRight:
+      if (isDownValid(loc.second, boardDimensions.second)) ++loc.second;
+      if (isRightValid(loc.first, boardDimensions.first)) ++loc.first;
+      break;
+    case bishop::board::Moves::DownLeft:
+      if (isDownValid(loc.second, boardDimensions.second)) ++loc.second;
+      if (isLeftValid(loc.first)) --loc.first;
+      break;
+  }
+  std::unreachable();
+}
+
+void moveBishop(
+    const app::types::u32 pair, const std::unique_ptr<app::types::u32[]> &board,
+    std::pair<app::types::u32, app::types::u32> boardDimensions,
+    std::pair<app::types::u32, app::types::u32> &bishopLoc) noexcept {
+  const bishop::board::Moves move{static_cast<bishop::board::Moves>(pair)};
+  bishop::detail::updateBishopLoc(move, bishopLoc, boardDimensions);
 }
 
 std::string bishop::detail::interpolateSymbols(
     const std::unique_ptr<app::types::u32[]> &board) noexcept {
-    return "";
+  return "";
 }
 
 std::expected<std::string, bishop::errors::Type>
@@ -31,7 +74,10 @@ bishop::generateAscii(const std::size_t &hash, const app::types::u32 width,
     return std::unexpected(bishop::errors::Type::Overflow);
   }
 
-  const app::types::u32 totalCells{width * height};
+  const std::pair<app::types::u32, app::types::u32> boardDimensions{width,
+                                                                    height};
+  const app::types::u32 totalCells{boardDimensions.first *
+                                   boardDimensions.second};
   const auto board{std::make_unique<app::types::u32[]>(totalCells)};
   std::pair<app::types::u32, app::types::u32> bishopLoc{width / 2, height / 2};
 
@@ -45,7 +91,7 @@ bishop::generateAscii(const std::size_t &hash, const app::types::u32 width,
   for (std::size_t i{0}; next(i) <= totalBits; i += shiftPair) {
     const app::types::u32 pair{
         static_cast<app::types::u32>((hash >> i) & keep2LeastSigBits)};
-    bishop::detail::moveBishop(pair, board, bishopLoc);
+    bishop::detail::moveBishop(pair, board, boardDimensions, bishopLoc);
   }
 
   return bishop::detail::interpolateSymbols(board);

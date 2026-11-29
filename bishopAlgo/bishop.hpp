@@ -21,7 +21,12 @@ inline constexpr app::types::u32 StdHeight = 9;
 inline constexpr std::array<char, 15> symbols{
     ' ', '.', 'o', '+', '=', '*', 'B', '0', 'X', '@', '%', '&', '#', '/', '^'};
 
-enum class Moves { UpLeft, UpRight, DownLeft, DownRight };
+enum class Moves {
+  UpLeft = 0b00,
+  UpRight = 0b01,
+  DownLeft = 0b10,
+  DownRight = 0b11
+};
 } // namespace bishop::board
 
 namespace bishop::errors {
@@ -29,11 +34,16 @@ enum class Type { Overflow, InvalidDimensions };
 } // namespace bishop::errors
 
 namespace bishop::detail {
-inline app::types::u32
+constexpr app::types::u32
 twoDimensionsToOneIndex(const std::pair<app::types::u32, app::types::u32>,
                         const app::types::u32) noexcept;
+constexpr void
+updateBishopLoc(const bishop::board::Moves,
+                std::pair<app::types::u32, app::types::u32> &,
+                const std::pair<app::types::u32, app::types::u32>) noexcept;
 void moveBishop(
     const app::types::u32 move, const std::unique_ptr<app::types::u32[]> &board,
+    const std::pair<app::types::u32, app::types::u32>,
     std::pair<app::types::u32, app::types::u32> &bishopLoc) noexcept;
 std::string
 interpolateSymbols(const std::unique_ptr<app::types::u32[]> &board) noexcept;
