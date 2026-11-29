@@ -23,30 +23,41 @@ constexpr void bishop::detail::updateBishopLoc(
     std::pair<app::types::u32, app::types::u32> &loc,
     const std::pair<app::types::u32, app::types::u32>
         boardDimensions) noexcept {
-  constexpr auto canDecrease = [](app::types::u32 a) {return a > 0;};
-  constexpr auto canIncrease = [](app::types::u32 a, app::types::u32 highestVal){return a < highestVal - 1;};
+  constexpr auto canDecrease = [](app::types::u32 a) { return a > 0; };
+  constexpr auto canIncrease = [](app::types::u32 a,
+                                  app::types::u32 highestVal) {
+    return a < highestVal - 1;
+  };
   constexpr auto isUpValid = canDecrease;
   constexpr auto isLeftValid = canDecrease;
   constexpr auto isRightValid = canIncrease;
   constexpr auto isDownValid = canIncrease;
 
-  switch (move) { 
-    case bishop::board::Moves::UpRight:
-      if (isUpValid(loc.second)) --loc.second;
-      if (isRightValid(loc.first, boardDimensions.first)) ++loc.first;
-      break;
-    case bishop::board::Moves::UpLeft:
-      if (isUpValid(loc.second)) --loc.second;
-      if (isLeftValid(loc.first)) --loc.first;
-      break;
-    case bishop::board::Moves::DownRight:
-      if (isDownValid(loc.second, boardDimensions.second)) ++loc.second;
-      if (isRightValid(loc.first, boardDimensions.first)) ++loc.first;
-      break;
-    case bishop::board::Moves::DownLeft:
-      if (isDownValid(loc.second, boardDimensions.second)) ++loc.second;
-      if (isLeftValid(loc.first)) --loc.first;
-      break;
+  switch (move) {
+  case bishop::board::Moves::UpRight:
+    if (isUpValid(loc.second))
+      --loc.second;
+    if (isRightValid(loc.first, boardDimensions.first))
+      ++loc.first;
+    break;
+  case bishop::board::Moves::UpLeft:
+    if (isUpValid(loc.second))
+      --loc.second;
+    if (isLeftValid(loc.first))
+      --loc.first;
+    break;
+  case bishop::board::Moves::DownRight:
+    if (isDownValid(loc.second, boardDimensions.second))
+      ++loc.second;
+    if (isRightValid(loc.first, boardDimensions.first))
+      ++loc.first;
+    break;
+  case bishop::board::Moves::DownLeft:
+    if (isDownValid(loc.second, boardDimensions.second))
+      ++loc.second;
+    if (isLeftValid(loc.first))
+      --loc.first;
+    break;
   }
   std::unreachable();
 }
