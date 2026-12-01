@@ -6,6 +6,7 @@
 #include <expected>
 #include <limits>
 #include <memory>
+#include <new>
 #include <string>
 #include <utility>
 
@@ -39,40 +40,69 @@ constexpr void bishop::detail::updateBishopLoc(
       --loc.second;
     if (isRightValid(loc.first, boardDimensions.first))
       ++loc.first;
-    break;
+    return;
   case bishop::board::Moves::UpLeft:
     if (isUpValid(loc.second))
       --loc.second;
     if (isLeftValid(loc.first))
       --loc.first;
-    break;
+    return;
   case bishop::board::Moves::DownRight:
     if (isDownValid(loc.second, boardDimensions.second))
       ++loc.second;
     if (isRightValid(loc.first, boardDimensions.first))
       ++loc.first;
-    break;
+    return;
   case bishop::board::Moves::DownLeft:
     if (isDownValid(loc.second, boardDimensions.second))
       ++loc.second;
     if (isLeftValid(loc.first))
       --loc.first;
-    break;
+    return;
   }
   std::unreachable();
 }
 
-void moveBishop(
+void bishop::detail::moveBishop(
     const app::types::u32 pair, const std::unique_ptr<app::types::u32[]> &board,
     std::pair<app::types::u32, app::types::u32> boardDimensions,
     std::pair<app::types::u32, app::types::u32> &bishopLoc) noexcept {
   const bishop::board::Moves move{static_cast<bishop::board::Moves>(pair)};
   bishop::detail::updateBishopLoc(move, bishopLoc, boardDimensions);
+  const app::types::u32 flattenedLoc{bishop::detail::twoDimensionsToOneIndex(
+      bishopLoc, boardDimensions.first)};
+  ++board[flattenedLoc];
 }
 
 std::string bishop::detail::interpolateSymbols(
-    const std::unique_ptr<app::types::u32[]> &board) noexcept {
-  return "";
+    const std::unique_ptr<app::types::u32[]> &board,
+    const std::pair<app::types::u32, app::types::u32>
+        boardDimensions) noexcept {
+  std::string canvas{""};
+  const std::string topNBottom{
+      bishop::board::kCorner +
+      std::string(boardDimensions.first, bishop::board::kHorizontal) +
+      bishop::board::kCorner};
+  canvas += topNBottom;
+
+  for (app::types::u32 i{0}; i < boardDimensions.first * boardDimensions.second;
+       ++i) {
+    if (i % boardDimensions.first == 0) {
+      canvas += '\n';
+      canvas += bishop::board::kVertical;
+    }
+
+    using bishop::board::symbols;
+    canvas += symbols[board[i] % symbols.size()];
+
+    if (i % boardDimensions.first == boardDimensions.first - 1) {
+      canvas += bishop::board::kVertical;
+    }
+  }
+
+  canvas += '\n';
+  canvas += topNBottom;
+  return canvas;
 }
 
 std::expected<std::string, bishop::errors::Type>
@@ -89,8 +119,17 @@ bishop::generateAscii(const std::size_t &hash, const app::types::u32 width,
                                                                     height};
   const app::types::u32 totalCells{boardDimensions.first *
                                    boardDimensions.second};
-  const auto board{std::make_unique<app::types::u32[]>(totalCells)};
   std::pair<app::types::u32, app::types::u32> bishopLoc{width / 2, height / 2};
+
+  std::unique_ptr<app::types::u32[]> board;
+
+  try {
+    board = std::make_unique<app::types::u32[]>(totalCells);
+  } catch (const std::bad_alloc &) {
+    return std::unexpected(bishop::errors::Type::OutOfMemory);
+  } catch (...) {
+    return std::unexpected(bishop::errors::Type::Cool);
+  }
 
   constexpr const std::size_t totalBits{
       std::numeric_limits<std::size_t>::digits};
@@ -105,5 +144,5 @@ bishop::generateAscii(const std::size_t &hash, const app::types::u32 width,
     bishop::detail::moveBishop(pair, board, boardDimensions, bishopLoc);
   }
 
-  return bishop::detail::interpolateSymbols(board);
+  return bishop::detail::interpolateSymbols(board, boardDimensions);
 }
