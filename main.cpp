@@ -9,7 +9,7 @@ int main() {
   std::string test = "pokemon";
   std::size_t h = std::hash<std::string>{}(test);
 
-  if (const auto r = bishop::generateAscii(h, 5, 4)) {
+  if (const auto r = bishop::generateAscii(h)) {
     std::cout << *r << '\n';
   } else {
     std::cerr << "ERROR\n";

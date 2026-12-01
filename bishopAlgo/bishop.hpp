@@ -17,6 +17,7 @@ namespace bishop::board {
 
 inline constexpr app::types::u32 StdWidth = 17;
 inline constexpr app::types::u32 StdHeight = 9;
+inline constexpr app::types::u32 EularPrime = 2147483647ull;
 
 inline constexpr std::array<char, 15> symbols{
     ' ', '.', 'o', '+', '=', '*', 'B', '0', 'X', '@', '%', '&', '#', '/', '^'};

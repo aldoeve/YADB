@@ -137,11 +137,16 @@ bishop::generateAscii(const std::size_t &hash, const app::types::u32 width,
   const auto next = [](std::size_t a) { return a + 1; };
   const std::size_t shiftPair{2};
   const app::types::u32 keep2LeastSigBits{0b11u};
+  const app::types::u32 addedMoves = (hash * bishop::board::EularPrime + 1) ^ ((hash * bishop::board::EularPrime + 1) >> 32);
 
   for (std::size_t i{0}; next(i) <= totalBits; i += shiftPair) {
-    const app::types::u32 pair{
+    const app::types::u32 first{
         static_cast<app::types::u32>((hash >> i) & keep2LeastSigBits)};
-    bishop::detail::moveBishop(pair, board, boardDimensions, bishopLoc);
+    const app::types::u32 second{
+      static_cast<app::types::u32>((addedMoves >> i) & keep2LeastSigBits)
+    };
+    bishop::detail::moveBishop(first, board, boardDimensions, bishopLoc);
+    bishop::detail::moveBishop(second, board, boardDimensions, bishopLoc);
   }
 
   return bishop::detail::interpolateSymbols(board, boardDimensions);
