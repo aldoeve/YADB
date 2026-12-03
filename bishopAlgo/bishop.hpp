@@ -6,6 +6,7 @@
 #pragma once
 
 #include <array>
+#include <blake3.h>
 #include <cstdint>
 #include <expected>
 #include <memory>
@@ -16,7 +17,6 @@ namespace bishop::board {
 
 inline constexpr std::uint64_t StdWidth = 17;
 inline constexpr std::uint64_t StdHeight = 9;
-inline constexpr std::uint64_t EularPrime = 2147483647ull;
 
 inline constexpr std::array<char, 15> symbols{
     ' ', '.', 'o', '+', '=', '*', 'B', '0', 'X', '@', '%', '&', '#', '/', '^'};
@@ -56,7 +56,7 @@ interpolateSymbols(const std::unique_ptr<std::uint64_t[]> &,
 
 namespace bishop {
 std::expected<std::string, bishop::errors::Type>
-generateAscii(const std::size_t &,
+generateAscii(const std::array<std::uint8_t, BLAKE3_OUT_LEN> &,
               const std::uint64_t = bishop::board::StdWidth,
               const std::uint64_t = bishop::board::StdHeight) noexcept;
 } // namespace bishop

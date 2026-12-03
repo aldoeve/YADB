@@ -103,8 +103,8 @@ std::string bishop::detail::interpolateSymbols(
 }
 
 std::expected<std::string, bishop::errors::Type>
-bishop::generateAscii(const std::size_t &hash, const u64 width,
-                      const u64 height) noexcept {
+bishop::generateAscii(const std::array<std::uint8_t, BLAKE3_OUT_LEN> &hash,
+                      const u64 width, const u64 height) noexcept {
   if (width == 0 || height == 0) {
     return std::unexpected(bishop::errors::Type::InvalidDimensions);
   }
@@ -126,20 +126,16 @@ bishop::generateAscii(const std::size_t &hash, const u64 width,
     return std::unexpected(bishop::errors::Type::Cool);
   }
 
-  constexpr const std::size_t totalBits{
-      std::numeric_limits<std::size_t>::digits};
-
-  const auto next = [](std::size_t a) { return a + 1; };
+  const u64 bitsPerByte{std::numeric_limits<std::uint8_t>::digits};
+  const u64 totalBits{BLAKE3_OUT_LEN * bitsPerByte};
   const std::size_t shiftPair{2};
   const u64 keep2LeastSigBits{0b11u};
-  const u64 addedMoves = (hash * bishop::board::EularPrime + 1) ^
-                         ((hash * bishop::board::EularPrime + 1) >> 32);
 
-  for (std::size_t i{0}; next(i) <= totalBits; i += shiftPair) {
-    const u64 first{static_cast<u64>((hash >> i) & keep2LeastSigBits)};
-    const u64 second{static_cast<u64>((addedMoves >> i) & keep2LeastSigBits)};
-    bishop::detail::moveBishop(first, board, boardDimensions, bishopLoc);
-    bishop::detail::moveBishop(second, board, boardDimensions, bishopLoc);
+  for (u64 i{0}; i < totalBits; i += shiftPair) {
+    const std::uint8_t byte{hash[i / bitsPerByte]};
+    const u64 pair{
+        static_cast<u64>((byte >> (i % bitsPerByte)) & keep2LeastSigBits)};
+    bishop::detail::moveBishop(pair, board, boardDimensions, bishopLoc);
   }
 
   return bishop::detail::interpolateSymbols(board, boardDimensions);

@@ -1,18 +1,19 @@
 CXX	    := g++
 TARGET	:= bishop
-SRCS    := main.cpp bishopAlgo/bishop.cpp
+SRCS    := main.cpp bishopAlgo/bishop.cpp hasher/hasher.cpp
 
 BUILD   ?= debug
 OBJDIR  := build/$(BUILD)
 OBJS    := $(SRCS:%.cpp=$(OBJDIR)/%.o)
 DEPS    := $(OBJS:.o=.d)
 
-SHARED_FLAGS := -std=c++23 -Wall -Wextra -Wpedantic -IbishopAlgo
+SHARED_FLAGS := -std=c++23 -Wall -Wextra -Wpedantic -IbishopAlgo -Ihasher -Ierrors
 DEBUG        := -O0 -g -fsanitize=address,undefined -fno-omit-frame-pointer
 RELEASE      := -O2 -DNDEBUG -flto -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fPIE -Wformat -Wformat-security
 
 LDDEBUG  := -fsanitize=address,undefined
 LDREL    := -flto -pie -s -Wl,-z,relro,-z,now
+LDLIBS   := -lblake3
 
 ifeq ($(BUILD), release)
 	CXXFLAGS := $(SHARED_FLAGS) $(RELEASE)
@@ -25,7 +26,7 @@ endif
 all: $(OBJDIR)/$(TARGET)
 
 $(OBJDIR)/$(TARGET): $(OBJS)
-	$(CXX) $(OBJS) $(LDFLAGS) -o $@
+	$(CXX) $(OBJS) $(LDFLAGS) $(LDLIBS) -o $@
 
 $(OBJDIR)/%.o: %.cpp
 	@mkdir -p $(dir $@)
