@@ -6,18 +6,17 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
 #include <expected>
 #include <memory>
 #include <string>
 #include <utility>
 
-#include "types/types.hpp"
-
 namespace bishop::board {
 
-inline constexpr app::types::u32 StdWidth = 17;
-inline constexpr app::types::u32 StdHeight = 9;
-inline constexpr app::types::u32 EularPrime = 2147483647ull;
+inline constexpr std::uint64_t StdWidth = 17;
+inline constexpr std::uint64_t StdHeight = 9;
+inline constexpr std::uint64_t EularPrime = 2147483647ull;
 
 inline constexpr std::array<char, 15> symbols{
     ' ', '.', 'o', '+', '=', '*', 'B', '0', 'X', '@', '%', '&', '#', '/', '^'};
@@ -39,25 +38,25 @@ enum class Type { Overflow, InvalidDimensions, OutOfMemory, Cool };
 } // namespace bishop::errors
 
 namespace bishop::detail {
-constexpr app::types::u32
-twoDimensionsToOneIndex(const std::pair<app::types::u32, app::types::u32>,
-                        const app::types::u32) noexcept;
+constexpr std::uint64_t
+twoDimensionsToOneIndex(const std::pair<std::uint64_t, std::uint64_t>,
+                        const std::uint64_t) noexcept;
 constexpr void
 updateBishopLoc(const bishop::board::Moves,
-                std::pair<app::types::u32, app::types::u32> &,
-                const std::pair<app::types::u32, app::types::u32>) noexcept;
-void moveBishop(const app::types::u32 move,
-                const std::unique_ptr<app::types::u32[]> &board,
-                const std::pair<app::types::u32, app::types::u32>,
-                std::pair<app::types::u32, app::types::u32> &) noexcept;
+                std::pair<std::uint64_t, std::uint64_t> &,
+                const std::pair<std::uint64_t, std::uint64_t>) noexcept;
+void moveBishop(const std::uint64_t move,
+                const std::unique_ptr<std::uint64_t[]> &board,
+                const std::pair<std::uint64_t, std::uint64_t>,
+                std::pair<std::uint64_t, std::uint64_t> &) noexcept;
 std::string
-interpolateSymbols(const std::unique_ptr<app::types::u32[]> &,
-                   const std::pair<app::types::u32, app::types::u32>) noexcept;
+interpolateSymbols(const std::unique_ptr<std::uint64_t[]> &,
+                   const std::pair<std::uint64_t, std::uint64_t>) noexcept;
 } // namespace bishop::detail
 
 namespace bishop {
 std::expected<std::string, bishop::errors::Type>
 generateAscii(const std::size_t &,
-              const app::types::u32 = bishop::board::StdWidth,
-              const app::types::u32 = bishop::board::StdHeight) noexcept;
+              const std::uint64_t = bishop::board::StdWidth,
+              const std::uint64_t = bishop::board::StdHeight) noexcept;
 } // namespace bishop
