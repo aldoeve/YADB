@@ -4,11 +4,12 @@
 
 #pragma once
 
+#include "blake3.h"
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include "blake3.h"
 
 namespace hasher {
-    std::array<std::uint8_t, BLAKE3_OUT_LEN> blake3_256(const void*, size_t) noexcept;
-}// namespace hasher
+std::array<std::uint8_t, BLAKE3_OUT_LEN> blake3_256(const void *,
+                                                    size_t) noexcept;
+} // namespace hasher
